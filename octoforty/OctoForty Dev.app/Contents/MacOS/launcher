@@ -1,0 +1,31 @@
+#!/bin/bash
+# OctoForty Dev — clickable launcher.
+# Runs `cargo tauri dev`, so the native window always shows the LATEST source
+# code (hot reload on every save). No terminal needed: double-click and go.
+
+PROJECT="/Users/nicolassartral/nimrod/octoforty"
+LOG="/tmp/octoforty-dev.log"
+BIN="$PROJECT/src-tauri/target/debug/app"
+
+# Finder launches with a bare PATH — inject node/npm (Homebrew) + cargo.
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+
+cd "$PROJECT" || {
+  osascript -e 'display notification "Projet introuvable" with title "OctoForty"' 2>/dev/null
+  exit 1
+}
+
+# Single-instance guard: if the dev app is already running, do nothing.
+if pgrep -f "$BIN" >/dev/null 2>&1; then
+  osascript -e 'display notification "Déjà ouverte" with title "OctoForty"' 2>/dev/null
+  exit 0
+fi
+
+if [ ! -x "$BIN" ]; then
+  osascript -e 'display notification "Premier lancement : compilation Rust (~1–2 min)…" with title "OctoForty"' 2>/dev/null
+else
+  osascript -e 'display notification "Démarrage…" with title "OctoForty"' 2>/dev/null
+fi
+
+echo "==== $(date) launch ====" >> "$LOG"
+exec cargo tauri dev >> "$LOG" 2>&1

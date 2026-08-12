@@ -1,0 +1,17 @@
+{
+  "svgCount": 0,
+  "canvasCount": 1,
+  "scripts": [
+    "https://tally.so/widgets/embed.js",
+    "https://www.googletagmanager.com/gtag/js?id=G-BJ34XNRJCV",
+    "https://projects.intra.42.fr/assets/application-bace54e58473e5dd340e4d592108f86b3ec50868c47142612c439e3c5771db5f.js"
+  ],
+  "dataAttrs": {},
+  "libsDetected": {
+    "d3": false,
+    "cytoscape": false,
+    "vis": false,
+    "sigma": false,
+    "cola": false
+  }
+}

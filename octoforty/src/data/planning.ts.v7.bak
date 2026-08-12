@@ -1,0 +1,140 @@
+export type PomodoroCategory =
+  | "société"
+  | "prospection"
+  | "sport"
+  | "sommeil"
+  | "cdi";
+
+export type PomodoroSlot = {
+  id: string;
+  start: Date;
+  end: Date;
+  category: PomodoroCategory;
+  sessionLabel: string;
+};
+
+type SessionDef = {
+  startHour: number;
+  startMinute: number;
+  count: number;
+  category: PomodoroCategory;
+  label: string;
+  /** Index (0-based) du Pomodoro APRÈS lequel survient une pause longue.
+   *  Décale d'autant les slots suivants pour rester aligné sur l'ICS réel
+   *  (sinon le modèle 30 min fixe avance de 15-20 min en fin de session). */
+  longPauseAfterIndex?: number;
+  /** Minutes de pause longue EN PLUS des 5 min standard déjà incluses dans le
+   *  slot de 30 min : 15 pour une pause longue de 20 min, 5 pour une de 10 min. */
+  longPauseExtraMin?: number;
+};
+
+const SLOT_DURATION_MS = 30 * 60 * 1000;
+
+// Patterns mis à jour le 2026-06-15 (refonte v7) : rythme NORMAL (lever 08:00,
+// coucher 01:00 → sommeil 7h fixe). Routine 08:00-08:30 Icos+café puis 08:30-09:30
+// muscu+douche (TT/WE) ou trajet (présentiel). Piscine + jogging supprimés.
+// Grosse session "Société soirée" tous les jours (semaine 19:00-01:00, WE 18:00-01:00).
+// Détails dans `~/.claude/.../memory/user_planning_pomodoro.md`.
+
+// TT (télétravail) — Lundi / Mercredi / Jeudi
+const PATTERN_LMJ: SessionDef[] = [
+  { startHour: 8, startMinute: 30, count: 2, category: "sport", label: "Musculation TT" },
+  { startHour: 9, startMinute: 30, count: 5, category: "cdi", label: "CDI matin TT" },
+  { startHour: 12, startMinute: 0, count: 2, category: "prospection", label: "Prospection midi TT" },
+  { startHour: 13, startMinute: 0, count: 9, category: "société", label: "Société aprem TT", longPauseAfterIndex: 3, longPauseExtraMin: 5 },
+  { startHour: 17, startMinute: 30, count: 3, category: "prospection", label: "Prospection soir TT" },
+  { startHour: 19, startMinute: 0, count: 12, category: "société", label: "Société soirée TT", longPauseAfterIndex: 5, longPauseExtraMin: 5 },
+  // Sommeil : coucher 01:00 → lever 08:00 = 7h = 14 P. Les slots commencent
+  // après minuit (gérés par setHours qui roule sur le jour suivant).
+  { startHour: 1, startMinute: 0, count: 14, category: "sommeil", label: "Sommeil TT" },
+];
+
+// Présentiel (bureau) — Mardi / Vendredi
+const PATTERN_MARVEN: SessionDef[] = [
+  // 08:30-09:30 trajet vélo (non compté). 12:00-13:00 déjeuner, 17:00-18:00 trajet.
+  { startHour: 9, startMinute: 30, count: 5, category: "cdi", label: "CDI matin présentiel" },
+  { startHour: 13, startMinute: 0, count: 8, category: "cdi", label: "CDI aprem présentiel", longPauseAfterIndex: 3, longPauseExtraMin: 5 },
+  { startHour: 18, startMinute: 0, count: 2, category: "prospection", label: "Prospection soir présentiel" },
+  { startHour: 19, startMinute: 0, count: 12, category: "société", label: "Société soirée présentiel", longPauseAfterIndex: 5, longPauseExtraMin: 5 },
+  { startHour: 1, startMinute: 0, count: 14, category: "sommeil", label: "Sommeil présentiel" },
+];
+
+// Week-end — Société toute la journée, pas de CDI ni de prospection.
+const PATTERN_WEEKEND: SessionDef[] = [
+  { startHour: 8, startMinute: 30, count: 2, category: "sport", label: "Musculation WE" },
+  { startHour: 9, startMinute: 30, count: 7, category: "société", label: "Société matin WE" },
+  // 13:00-14:00 déjeuner (repas principal du WE).
+  { startHour: 14, startMinute: 0, count: 8, category: "société", label: "Société aprem WE", longPauseAfterIndex: 3, longPauseExtraMin: 5 },
+  { startHour: 18, startMinute: 0, count: 14, category: "société", label: "Société soirée WE", longPauseAfterIndex: 6, longPauseExtraMin: 5 },
+  { startHour: 1, startMinute: 0, count: 14, category: "sommeil", label: "Sommeil WE" },
+];
+
+// Index 0 = Lundi, 6 = Dimanche
+const PATTERNS: SessionDef[][] = [
+  PATTERN_LMJ,     // Lundi
+  PATTERN_MARVEN,  // Mardi
+  PATTERN_LMJ,     // Mercredi
+  PATTERN_LMJ,     // Jeudi
+  PATTERN_MARVEN,  // Vendredi
+  PATTERN_WEEKEND, // Samedi
+  PATTERN_WEEKEND, // Dimanche
+];
+
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+function formatId(d: Date): string {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function makeSlotStart(weekStart: Date, dayOffset: number, hour: number, minute: number): Date {
+  const d = new Date(weekStart.getTime());
+  d.setDate(d.getDate() + dayOffset);
+  d.setHours(hour, minute, 0, 0);
+  return d;
+}
+
+export function getPomodoroSlots(weekStart: Date, now: Date): PomodoroSlot[] {
+  const slots: PomodoroSlot[] = [];
+  const nowMs = now.getTime();
+  const weekStartMs = weekStart.getTime();
+
+  for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+    // Détermine le jour réel (peut ne pas être lundi si weekStart est un override)
+    const dayDate = new Date(weekStart.getTime());
+    dayDate.setDate(dayDate.getDate() + dayOffset);
+    const jsDow = dayDate.getDay(); // 0 = dim, 1 = lun, ..., 6 = sam
+    const patternIndex = jsDow === 0 ? 6 : jsDow - 1; // 0 = lun, ..., 6 = dim
+    const sessions = PATTERNS[patternIndex]!;
+    for (const session of sessions) {
+      for (let i = 0; i < session.count; i++) {
+        let offset = i * 30;
+        if (
+          session.longPauseAfterIndex !== undefined &&
+          session.longPauseExtraMin !== undefined &&
+          i > session.longPauseAfterIndex
+        ) {
+          offset += session.longPauseExtraMin;
+        }
+        const totalMinutes = session.startHour * 60 + session.startMinute + offset;
+        const hour = Math.floor(totalMinutes / 60);
+        const minute = totalMinutes % 60;
+        const start = makeSlotStart(weekStart, dayOffset, hour, minute);
+        const startMs = start.getTime();
+        if (startMs < weekStartMs) continue; // weekStart override (semaine qui ne démarre pas à minuit)
+        if (startMs >= nowMs) continue;
+        const end = new Date(startMs + SLOT_DURATION_MS);
+        slots.push({
+          id: formatId(start),
+          start,
+          end,
+          category: session.category,
+          sessionLabel: session.label,
+        });
+      }
+    }
+  }
+
+  return slots;
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "method": "GET",
+    "url": "https://projects.intra.42.fr/projects/graph",
+    "type": "document"
+  },
+  {
+    "method": "GET",
+    "url": "https://projects.intra.42.fr/assets/application-f52eee43c6567eb789b2bc4cf8b30af6103bd129fea7e6d2b314bcd5dd041e81.css",
+    "type": "stylesheet"
+  },
+  {
+    "method": "GET",
+    "url": "https://use.typekit.net/bzd7hlb.css",
+    "type": "stylesheet"
+  },
+  {
+    "method": "GET",
+    "url": "https://tally.so/widgets/embed.js",
+    "type": "script"
+  },
+  {
+    "method": "GET",
+    "url": "https://profile.intra.42.fr/assets/42_logo-7dfc9110a5319a308863b96bda33cea995046d1731cebb735e41b16255106c12.svg",
+    "type": "image"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.googletagmanager.com/gtag/js?id=G-BJ34XNRJCV",
+    "type": "script"
+  },
+  {
+    "method": "GET",
+    "url": "https://projects.intra.42.fr/assets/application-bace54e58473e5dd340e4d592108f86b3ec50868c47142612c439e3c5771db5f.js",
+    "type": "script"
+  },
+  {
+    "method": "GET",
+    "url": "https://p.typekit.net/p.css?s=1&k=bzd7hlb&ht=tk&f=10879.10880.10881.10882.10883.10884.10885.10886.10887.10888.15586.15587.32874.32875&a=128906204&app=typekit&e=css",
+    "type": "stylesheet"
+  },
+  {
+    "method": "GET",
+    "url": "https://cdn.intra.42.fr/users/78b9021058679360e98998efc25417fb/nsartral.JPG",
+    "type": "image"
+  },
+  {
+    "method": "GET",
+    "url": "https://use.typekit.net/af/9b05f3/000000000000000000013365/27/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3",
+    "type": "font"
+  },
+  {
+    "method": "GET",
+    "url": "https://projects.intra.42.fr/assets/fa-regular-400-71b95feb5096d4e3f1638a20e890e424479e08bcacaf2f68275efd8e147b44de.woff2",
+    "type": "font"
+  },
+  {
+    "method": "GET",
+    "url": "https://projects.intra.42.fr/assets/fa-light-300-2f3d5fef7692918616eaa963e436ca2e166a6a446d6162f4d68734b145cc4625.woff2",
+    "type": "font"
+  },
+  {
+    "method": "GET",
+    "url": "https://use.typekit.net/af/309dfe/000000000000000000010091/27/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3",
+    "type": "font"
+  },
+  {
+    "method": "GET",
+    "url": "https://projects.intra.42.fr/assets/streamline-30px-ab2a415b1666cae49b43eedd53ae1f93cd0528b1c2ffe6548e7c49fa378f9d6e.woff",
+    "type": "font"
+  },
+  {
+    "method": "GET",
+    "url": "https://projects.intra.42.fr/project_data.json?cursus_id=21&campus_id=1",
+    "type": "xhr"
+  },
+  {
+    "method": "GET",
+    "url": "https://use.typekit.net/af/ae4f6c/000000000000000000010096/27/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n3&v=3",
+    "type": "font"
+  },
+  {
+    "method": "GET",
+    "url": "https://projects.intra.42.fr/assets/streamline-30px-filled-in-62fdf8602f56c68e259582d7ad3eb0e30b2808efaa03a074086faedcaf9017e2.woff",
+    "type": "font"
+  },
+  {
+    "method": "POST",
+    "url": "https://region1.google-analytics.com/g/collect?v=2&tid=G-BJ34XNRJCV&gtm=45je64t1v880676186za200zd880676186&_p=1777689099303&gcd=13l3l3l2l1l1&npa=1&dma_cps=a&dma=1&are=1&cid=134557305.1777689099&frm=0&pscdl=noapi&rcb=17&sr=1600x1000&uaa=arm&uab=64&uafvl=Chromium%3B140.0.7339.16%7CNot%253DA%253FBrand%3B24.0.0.0%7CHeadlessChrome%3B140.0.7339.16&uam=&uamb=0&uap=macOS&uapv=15.6.1&uaw=0&ul=en-us&_s=1&tag_exp=0~115938466~115938469~117384406~118289195&sid=1777689099&sct=1&seg=0&dl=https%3A%2F%2Fprojects.intra.42.fr%2Fprojects%2Fgraph&dt=Intra%20Projects%20Projects&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&tfd=637",
+    "type": "fetch"
+  },
+  {
+    "method": "GET",
+    "url": "https://projects.intra.42.fr/assets/NotoSans-Bold-7004fbb600bc491cb8ed9d86e2190cb2de6909d45844c9c7cbd44e72915779bf.ttf",
+    "type": "font"
+  },
+  {
+    "method": "POST",
+    "url": "https://region1.google-analytics.com/g/collect?v=2&tid=G-BJ34XNRJCV&gtm=45je64t1v880676186za200zd880676186&_p=1777689099303&gcd=13l3l3l2l1l1&npa=1&dma_cps=a&dma=1&_eu=AEAAAAQ&ae=a&are=1&cid=134557305.1777689099&frm=0&pscdl=noapi&rcb=17&sr=1600x1000&uaa=arm&uab=64&uafvl=Chromium%3B140.0.7339.16%7CNot%253DA%253FBrand%3B24.0.0.0%7CHeadlessChrome%3B140.0.7339.16&uam=&uamb=0&uap=macOS&uapv=15.6.1&uaw=0&ul=en-us&_s=2&tag_exp=0~115938466~115938469~117384406~118289195&sid=1777689099&sct=1&seg=0&dl=https%3A%2F%2Fprojects.intra.42.fr%2Fprojects%2Fgraph&dt=Intra%20Projects%20Projects&en=scroll&epn.percent_scrolled=90&_et=4&tfd=5642",
+    "type": "fetch"
+  }
+]

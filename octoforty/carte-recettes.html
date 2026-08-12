@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>La carte — recettes sans cuisine</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥗</text></svg>" />
+<style>*,*::before,*::after{box-sizing:border-box}img{max-width:100%}
+:root{
+  --paper:#F5F7F4; --card:#FFFFFF; --ink:#131C19; --muted:#67756F; --line:#DCE3DE;
+  --accent:#0B6B57; --accent-soft:#E4F0EB; --cold:#2C7391; --kettle:#A6641B;
+  --shadow:0 1px 2px rgba(19,28,25,.05), 0 8px 24px -16px rgba(19,28,25,.25); --on-accent:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#0E1412; --card:#161E1B; --ink:#E8EDE9; --muted:#8B9A93; --line:#26302C;
+    --accent:#4FBFA1; --accent-soft:#16302A; --cold:#6FB4CE; --kettle:#D9A05B;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8); --on-accent:#0E1412; }
+}
+:root[data-theme="dark"]{ --paper:#0E1412; --card:#161E1B; --ink:#E8EDE9; --muted:#8B9A93; --line:#26302C;
+  --accent:#4FBFA1; --accent-soft:#16302A; --cold:#6FB4CE; --kettle:#D9A05B;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8); --on-accent:#0E1412; }
+:root[data-theme="light"]{ --paper:#F5F7F4; --card:#FFFFFF; --ink:#131C19; --muted:#67756F; --line:#DCE3DE;
+  --accent:#0B6B57; --accent-soft:#E4F0EB; --cold:#2C7391; --kettle:#A6641B;
+  --shadow:0 1px 2px rgba(19,28,25,.05), 0 8px 24px -16px rgba(19,28,25,.25); --on-accent:#FFFFFF; }
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px 96px}
+
+/* ---- en-tete ---- */
+.masthead{padding:44px 0 20px}
+.kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:650;margin:0 0 10px}
+h1{font-family:ui-serif,"New York",Georgia,serif;font-weight:600;font-size:clamp(30px,5vw,42px);
+  line-height:1.1;margin:0 0 10px;text-wrap:balance;letter-spacing:-.015em}
+.lede{margin:0;color:var(--muted);max-width:62ch}
+
+/* ---- barre collante ---- */
+.bar{position:sticky;top:0;z-index:20;background:var(--paper);background:color-mix(in srgb,var(--paper) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+  margin:20px -20px 0;padding:12px 20px;display:flex;flex-direction:column;gap:10px}
+.bar-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.count{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;
+  font-size:13px;color:var(--muted);margin-right:auto}
+.count b{color:var(--accent);font-size:17px;font-weight:650}
+input[type=search]{flex:1;min-width:180px;font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=search]:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.btn{font:inherit;font-size:13px;font-weight:550;padding:7px 13px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:12px;padding:4px 11px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:transparent;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ---- sections ---- */
+h2{font-family:ui-serif,"New York",Georgia,serif;font-size:20px;font-weight:600;
+  margin:38px 0 4px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+h2 span{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;color:var(--muted);font-weight:400}
+.sec{margin-top:6px;display:flex;flex-direction:column;gap:8px}
+
+/* ---- ligne recette ---- */
+.row{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:0 14px;align-items:start;
+  background:var(--card);border:1px solid var(--line);border-left:3px solid transparent;
+  border-radius:10px;padding:13px 15px;cursor:pointer;transition:border-color .12s,background .12s}
+.row:hover{border-color:var(--muted);border-left-color:var(--muted)}
+.row.on{border-left-color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.row:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.row input{position:absolute;opacity:0;width:0;height:0}
+.box{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--line);background:var(--card);
+  display:grid;place-items:center;margin-top:2px;flex:none}
+.row.on .box{background:var(--accent);border-color:var(--accent)}
+.box svg{width:12px;height:12px;opacity:0}
+.row.on .box svg{opacity:1}
+
+.main{display:block}
+.name{display:block;font-family:ui-serif,"New York",Georgia,serif;font-size:17px;font-weight:550;
+  letter-spacing:-.005em;margin:0 0 3px;text-wrap:balance}
+.compo{display:block;font-size:13px;color:var(--muted);margin:0 0 7px;line-height:1.45}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:650;
+  padding:2px 7px;border-radius:4px;border:1px solid currentColor}
+.t-cold{color:var(--cold)} .t-kettle{color:var(--kettle)}
+.t-nolait{color:var(--accent)}
+.t-bio,.t-asia{color:var(--kettle)}
+
+.vars{list-style:none;margin:7px 0 0;padding:0 0 0 11px;border-left:2px solid var(--line);
+  display:flex;flex-direction:column;gap:3px}
+.vars li{font-size:12px;color:var(--muted);line-height:1.4}
+.vars b{color:var(--ink);font-weight:600}
+.row.on .vars{border-left-color:var(--accent)}
+.macros{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;
+  font-size:12px;text-align:right;color:var(--muted);line-height:1.7;white-space:nowrap}
+.macros b{display:block;font-size:16px;color:var(--ink);font-weight:600}
+
+.empty{text-align:center;color:var(--muted);padding:48px 0;font-size:14px}
+.hidden{display:none !important}
+
+/* ---- pied ---- */
+.foot{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.foot p{margin:0 0 8px;max-width:62ch}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(80px);
+  background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-size:13.5px;
+  font-weight:550;box-shadow:var(--shadow);opacity:0;transition:transform .25s,opacity .25s;z-index:50;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+@media (max-width:560px){
+  .row{grid-template-columns:auto 1fr;gap:0 12px}
+  .macros{grid-column:2;text-align:left;margin-top:8px}
+  .macros b{display:inline;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+  <p class="kicker">OctoForty · sélection</p>
+  <h1>La carte</h1>
+  <p class="lede">Quarante plats de base et leurs variantes — 105 recettes en tout. Aucune cuisson à part le batch d'œufs du dimanche, et plus rien à préparer la veille. ⭐ marque les recettes testées et validées. Coche celles que tu gardes, puis copie ta sélection.</p>
+</header>
+
+<div class="bar">
+  <div class="bar-top">
+    <span class="count"><b id="n">0</b> / 38 sélectionnées</span>
+    <input type="search" id="q" placeholder="Chercher un plat, un ingrédient…" aria-label="Chercher" />
+    <button class="btn" id="theme" type="button" title="Basculer clair / sombre" aria-label="Basculer le thème">◐</button>
+    <button class="btn" id="clear" type="button">Tout décocher</button>
+    <button class="btn" id="dl" type="button">Télécharger</button>
+    <button class="btn primary" id="copy" type="button">Copier ma sélection</button>
+  </div>
+  <div class="chips" id="filters">
+    <button class="chip" type="button" data-f="cold" aria-pressed="false">Sans chaleur</button>
+    <button class="chip" type="button" data-f="kettle" aria-pressed="false">Bouilloire</button>
+    <button class="chip" type="button" data-f="super" aria-pressed="false">Supermarché + Picard seuls</button>
+    <button class="chip" type="button" data-f="stock" aria-pressed="false">Stock pur · zéro frais</button>
+    <button class="chip" type="button" data-f="nolait" aria-pressed="false">Sans laitage</button>
+    <button class="chip" type="button" data-f="eggs" aria-pressed="false">Avec œufs</button>
+    <button class="chip" type="button" data-f="picked" aria-pressed="false">Mes coches</button>
+  </div>
+</div>
+
+<main id="list"><section data-cat="shaker"><h2>Shakers <span>3</span></h2><div class="sec"><label class="row" data-id="m-shaker-mass" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="bio" data-eggs="0" data-txt="shaker boisson soja 400 ml + avoine 100 g + banane + puree d amande 30 g + graines de courge 25 g mass au lait lait entier 400 ml + whey 30 g a la place du soja et des graines choco noisette + cacao pur 10 g puree de noisette au lieu de l amande dattes tahini dattes 60 g + pate de sesame 30 g au lieu de la banane et de l amande mangue coco mangue surgelee 150 g + lait de coco 60 ml au lieu de la banane vert + epinards surgeles 80 g pain d epices + dattes 60 g cannelle gingembre muscade fraise basilic fraises surgelees 200 g + basilic surgele au lieu de la banane skyr fruits rouges + skyr 200 g et fruits rouges surgeles soja reduit a 300 ml">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥤 Shaker</span><span class="compo">boisson soja 400 ml + avoine 100 g + banane + purée d&#x27;amande 30 g + graines de courge 25 g</span><ul class="vars"><li><b>Mass au lait</b> — lait entier 400 ml + whey 30 g à la place du soja et des graines</li><li><b>Choco-noisette</b> — + cacao pur 10 g, purée de noisette au lieu de l&#x27;amande</li><li><b>Dattes-tahini</b> — dattes 60 g + pâte de sésame 30 g au lieu de la banane et de l&#x27;amande</li><li><b>Mangue-coco</b> — mangue surgelée 150 g + lait de coco 60 ml au lieu de la banane</li><li><b>Vert</b> — + épinards surgelés 80 g</li><li><b>Pain d&#x27;épices</b> — + dattes 60 g, cannelle, gingembre, muscade</li><li><b>Fraise-basilic</b> — fraises surgelées 200 g + basilic surgelé au lieu de la banane</li><li><b>Skyr fruits rouges</b> — + skyr 200 g et fruits rouges surgelés, soja réduit à 300 ml</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>1005</b>P45 · G120 · L40</span>
+</label><label class="row" data-id="m-shaker-express" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="shaker express lait 400 ml + whey 40 g + 2 c a s de miel trois ingredients quand il n y a pas le temps">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">⚡ Shaker Express</span><span class="compo">lait 400 ml + whey 40 g + 2 c. à s. de miel — trois ingrédients, quand il n&#x27;y a pas le temps</span><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>480</b>P42 · G55 · L15</span>
+</label><label class="row" data-id="m-shaker-lassi" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="lassi sale yaourt grec 300 g + eau + cumin torrefie + sel + menthe surgelee accompagne les plats indiens ce n est pas un repas">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥛 Lassi salé</span><span class="compo">yaourt grec 300 g + eau + cumin torréfié + sel + menthe surgelée — accompagne les plats indiens, ce n&#x27;est pas un repas</span><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>265</b>P35 · G13 · L9</span>
+</label></div></section><section data-cat="petitdej"><h2>Petits-déjeuners <span>4</span></h2><div class="sec"><label class="row" data-id="m-pd-porridge-sale" data-heat="bouilloire" data-time="direct" data-dairy="0" data-stock="frais" data-shop="bio" data-eggs="1" data-txt="porridge sale petits flocons 100 g + eau bouillante 5 min + levure maltee + 3 oeufs durs + poivrons surgeles + huile de sesame + graines de courge au furikake + furikake et nori emiette sauce soja au lieu du sel sans oeuf tofu fume 120 g emiette a la place des oeufs">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🍳 Porridge salé</span><span class="compo">PETITS flocons 100 g + eau bouillante 5 min + levure maltée + 3 œufs durs + poivrons surgelés + huile de sésame + graines de courge</span><ul class="vars"><li><b>Au furikake</b> — + furikake et nori émietté, sauce soja au lieu du sel</li><li><b>Sans œuf</b> — tofu fumé 120 g émietté à la place des œufs</li></ul><span class="tags"><span class="tag t-kettle">bouilloire</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>910</b>P46 · G72 · L46</span>
+</label><label class="row" data-id="m-pd-oats" data-heat="bouilloire" data-time="direct" data-dairy="1" data-stock="frais" data-shop="bio" data-eggs="0" data-txt="porridge express petits flocons d avoine 110 g + eau bouillante a hauteur 5 min a couvert puis skyr 200 g froid + fruits rouges surgeles 150 g + puree d amande + graines de courge 20 g cacao noisette + cacao pur 10 g puree de noisette au lieu de l amande cafe dattes cafe chaud au lieu de l eau bouillante + dattes 50 g pomme cannelle + cannelle et raisins secs 30 g noix au lieu des graines version froide boisson soja froide au lieu de l eau bouillante 10 15 min de trempage moins cremeux mais sans bouilloire sans laitage boisson soja au lieu du skyr banane au lieu des fruits rouges">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥣 Porridge express</span><span class="compo">PETITS flocons d&#x27;avoine 110 g + eau bouillante à hauteur, 5 min à couvert, puis skyr 200 g froid + fruits rouges surgelés 150 g + purée d&#x27;amande + graines de courge 20 g</span><ul class="vars"><li><b>Cacao-noisette</b> — + cacao pur 10 g, purée de noisette au lieu de l&#x27;amande</li><li><b>Café-dattes</b> — café chaud au lieu de l&#x27;eau bouillante, + dattes 50 g</li><li><b>Pomme-cannelle</b> — + cannelle et raisins secs 30 g, noix au lieu des graines</li><li><b>Version froide</b> — boisson soja froide au lieu de l&#x27;eau bouillante, 10-15 min de trempage — moins crémeux, mais sans bouilloire</li><li><b>Sans laitage</b> — boisson soja au lieu du skyr, banane au lieu des fruits rouges</li></ul><span class="tags"><span class="tag t-kettle">bouilloire</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>870</b>P46 · G90 · L33</span>
+</label><label class="row" data-id="m-pd-smoothie-bol" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="bio" data-eggs="0" data-txt="smoothie bowl a la cuillere boisson soja 300 ml + fruits rouges surgeles 200 g + banane + granola 60 g + puree d amande + graines de courge mixe epais mange a la cuillere mangue mangue surgelee au lieu des fruits rouges cacao + cacao pur 10 g puree de noisette au skyr skyr 200 g a la place de la moitie du soja plus epais et plus proteine">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥭 Smoothie bowl à la cuillère</span><span class="compo">boisson soja 300 ml + fruits rouges surgelés 200 g + banane + granola 60 g + purée d&#x27;amande + graines de courge — mixé épais, mangé à la cuillère</span><ul class="vars"><li><b>Mangue</b> — mangue surgelée au lieu des fruits rouges</li><li><b>Cacao</b> — + cacao pur 10 g, purée de noisette</li><li><b>Au skyr</b> — skyr 200 g à la place de la moitié du soja, plus épais et plus protéiné</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>830</b>P33 · G88 · L40</span>
+</label><label class="row" data-id="m-pd-skyr" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="bol laitage cereale skyr 400 g + granola 60 g + noix 25 g + miel fromage blanc et fruits secs fromage blanc 400 g + muesli + fruits secs 40 g + puree d amande">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥛 Bol laitage-céréale</span><span class="compo">skyr 400 g + granola 60 g + noix 25 g + miel</span><ul class="vars"><li><b>Fromage blanc et fruits secs</b> — fromage blanc 400 g + muesli + fruits secs 40 g + purée d&#x27;amande</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>700</b>P48 · G65 · L25</span>
+</label></div></section><section data-cat="assiette"><h2>Assiettes <span>22</span></h2><div class="sec"><label class="row" data-id="m-as-petits-pois" data-heat="bouilloire" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="petits pois feta et menthe petits pois surgeles 250 g decongeles + feta 70 g + menthe surgelee + boulgour fin 70 g + noix + pain congele + huile d olive + citron aux oeufs + 2 oeufs durs feta reduite de moitie">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🫛 Petits pois, feta et menthe</span><span class="compo">petits pois surgelés 250 g décongelés + feta 70 g + menthe surgelée + boulgour FIN 70 g + noix + pain congelé + huile d&#x27;olive + citron</span><ul class="vars"><li><b>Aux œufs</b> — + 2 œufs durs, feta réduite de moitié</li></ul><span class="tags"><span class="tag t-kettle">bouilloire</span></span></span>
+<span class="macros"><b>1100</b>P43 · G110 · L47</span>
+</label><label class="row" data-id="m-as-taboule" data-heat="bouilloire" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="taboule de semoule aux herbes semoule fine 90 g eau bouillante 5 min + persil surgele en masse 60 g + pois chiches 200 g + feta 50 g + raisins secs + huile d olive + beaucoup de citron sans laitage graines de courge et noix au lieu de la feta au boulgour boulgour fin au lieu de la semoule texture plus mordante a la menthe menthe surgelee a parts egales avec le persil">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🌿 Taboulé de semoule aux herbes</span><span class="compo">semoule fine 90 g (eau bouillante 5 min) + persil surgelé EN MASSE 60 g + pois chiches 200 g + feta 50 g + raisins secs + huile d&#x27;olive + beaucoup de citron</span><ul class="vars"><li><b>Sans laitage</b> — graines de courge et noix au lieu de la feta</li><li><b>Au boulgour</b> — boulgour FIN au lieu de la semoule, texture plus mordante</li><li><b>À la menthe</b> — menthe surgelée à parts égales avec le persil</li></ul><span class="tags"><span class="tag t-kettle">bouilloire</span></span></span>
+<span class="macros"><b>1020</b>P37 · G123 · L37</span>
+</label><label class="row" data-id="m-as-artichauts" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="artichauts et pois chiches coeurs d artichaut en bocal 200 g + pois chiches 200 g + feta 60 g + olives + pain congele 120 g + huile d olive + citron aux oeufs + 2 oeufs durs sans feta">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🫒 Artichauts et pois chiches</span><span class="compo">cœurs d&#x27;artichaut en bocal 200 g + pois chiches 200 g + feta 60 g + olives + pain congelé 120 g + huile d&#x27;olive + citron</span><ul class="vars"><li><b>Aux œufs</b> — + 2 œufs durs, sans feta</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>1015</b>P42 · G98 · L41</span>
+</label><label class="row" data-id="m-as-burrito" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="burrito bowl froid riz precuit 250 g + haricots rouges 200 g + mais surgele + avocat surgele + poivrons surgeles + coriandre surgelee + citron vert + feta 50 g">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🇲🇽 Burrito bowl froid</span><span class="compo">riz précuit 250 g + haricots rouges 200 g + maïs surgelé + avocat surgelé + poivrons surgelés + coriandre surgelée + citron vert + feta 50 g</span><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>1010</b>P36 · G140 · L33</span>
+</label><label class="row" data-id="m-as-nachos" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="nachos froids chips tortilla 90 g + haricots noirs 200 g + avocat surgele + feta + piment en poudre + mais surgele">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🧀 Nachos froids</span><span class="compo">chips tortilla 90 g + haricots noirs 200 g + avocat surgelé + feta + piment en poudre + maïs surgelé</span><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>1005</b>P29 · G105 · L51</span>
+</label><label class="row" data-id="m-as-betterave" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="super" data-eggs="0" data-txt="betterave lentilles et chevre betterave cuite sous vide 200 g + lentilles en bocal 250 g + chevre frais 60 g + noix + pain congele 100 g + huile d olive + citron a la feta feta au lieu du chevre plus sale et plus ferme sans laitage graines de courge et noix doublees sans fromage">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🟣 Betterave, lentilles et chèvre</span><span class="compo">betterave cuite sous vide 200 g + lentilles en bocal 250 g + chèvre frais 60 g + noix + pain congelé 100 g + huile d&#x27;olive + citron</span><ul class="vars"><li><b>À la feta</b> — feta au lieu du chèvre, plus salé et plus ferme</li><li><b>Sans laitage</b> — graines de courge et noix doublées, sans fromage</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span></span></span>
+<span class="macros"><b>1005</b>P44 · G98 · L41</span>
+</label><label class="row" data-id="m-as-bibimbap" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="asia" data-eggs="0" data-txt="bol de riz garni riz precuit 250 g picard « riz basmati cuit » 450 g ou sachet micro ondes au rayon riz + tofu fume 130 g + edamame 100 g + avocat + nori + sauce soja sesame bibimbap kimchi 80 g + 2 oeufs durs + gochujang + huile de sesame au lieu du tofu chirashi + vinaigre de riz sur le riz graines de sesame poke + mangue surgelee sauce soja sesame plus genereuse tofu froid edamame tofu ferme 200 g + edamame 150 g sauce soja seule">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🍚 Bol de riz garni</span><span class="compo">riz précuit 250 g (Picard « Riz basmati cuit » 450 g, ou sachet micro-ondes au rayon riz) + tofu fumé 130 g + edamame 100 g + avocat + nori + sauce soja-sésame</span><ul class="vars"><li><b>Bibimbap</b> — kimchi 80 g + 2 œufs durs + gochujang + huile de sésame au lieu du tofu</li><li><b>Chirashi</b> — + vinaigre de riz sur le riz, graines de sésame</li><li><b>Poke</b> — + mangue surgelée, sauce soja-sésame plus généreuse</li><li><b>Tofu froid-edamame</b> — tofu ferme 200 g + edamame 150 g, sauce soja seule</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-asia">épicerie asiatique</span></span></span>
+<span class="macros"><b>950</b>P45 · G110 · L36</span>
+</label><label class="row" data-id="m-as-tofupresse" data-heat="bouilloire" data-time="direct" data-dairy="0" data-stock="pur" data-shop="bio" data-eggs="0" data-txt="bol de nouilles au tofu fume vermicelles de riz 100 g trempes 12 min + tofu fume 150 g + edamame 100 g + poivrons surgeles + pate de sesame + citron sichuanaise nouilles de verre + chili crisp vinaigre de chinkiang ail cacahuetes thai yum woon sen nouilles de verre + cacahuetes citron vert piment coriandre surgelee carottes vietnamienne bun + carottes surgelees menthe et coriandre surgelees cacahuetes sauce citron vinaigre soja sesame chili + chili crisp et vinaigre de chinkiang sur la pate de sesame tofu emiette tofu fume emiette plutot qu en tranches il accroche mieux la sauce">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🍜 Bol de nouilles au tofu fumé</span><span class="compo">vermicelles de riz 100 g (trempés 12 min) + tofu fumé 150 g + edamame 100 g + poivrons surgelés + pâte de sésame + citron</span><ul class="vars"><li><b>Sichuanaise</b> — nouilles de verre + chili crisp, vinaigre de Chinkiang, ail, cacahuètes</li><li><b>Thaï (yum woon sen)</b> — nouilles de verre + cacahuètes, citron vert, piment, coriandre surgelée, carottes</li><li><b>Vietnamienne (bún)</b> — + carottes surgelées, menthe et coriandre surgelées, cacahuètes, sauce citron-vinaigre-soja</li><li><b>Sésame-chili</b> — + chili crisp et vinaigre de Chinkiang sur la pâte de sésame</li><li><b>Tofu émietté</b> — tofu fumé émietté plutôt qu&#x27;en tranches, il accroche mieux la sauce</li></ul><span class="tags"><span class="tag t-kettle">bouilloire</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>930</b>P48 · G100 · L38</span>
+</label><label class="row" data-id="m-as-legumineuses-batch" data-heat="bouilloire" data-time="direct" data-dairy="0" data-stock="pur" data-shop="bio" data-eggs="0" data-txt="bol cereale legumineuse batch 3 jours pois chiches 200 g rinces + boulgour fin 70 g tipiak supermarche + poivrons surgeles + raisins secs + graines de courge + levure maltee + huile + citron aux oeufs + 4 oeufs durs pois chiches reduits a 150 g au seitan effiloche seitan effiloche 175 g bumi pret a consommer + semoule fine deja precuite a la vapeur au lieu du boulgour aux pvt pvt 30 g rehydratees + pates 100 % legumineuse et riz precuit au lieu du boulgour">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🫘 Bol céréale-légumineuse</span><span class="compo">BATCH 3 JOURS · pois chiches 200 g rincés + boulgour FIN 70 g (Tipiak, supermarché) + poivrons surgelés + raisins secs + graines de courge + levure maltée + huile + citron</span><ul class="vars"><li><b>Aux œufs</b> — + 4 œufs durs, pois chiches réduits à 150 g</li><li><b>Au seitan effiloché</b> — seitan effiloché 175 g (BUMI, prêt à consommer) + semoule fine, déjà précuite à la vapeur, au lieu du boulgour</li><li><b>Aux PVT</b> — PVT 30 g réhydratées + pâtes 100 % légumineuse et riz précuit au lieu du boulgour</li></ul><span class="tags"><span class="tag t-kettle">bouilloire</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>925</b>P38 · G110 · L34</span>
+</label><label class="row" data-id="m-as-seitan" data-heat="bouilloire" data-time="direct" data-dairy="0" data-stock="pur" data-shop="bio" data-eggs="0" data-txt="assiette au seitan effiloche seitan effiloche 175 g bumi pret a consommer + boulgour fin 70 g tipiak + pois chiches 120 g + poivrons surgeles + graines de courge + huile d olive asian seitan effiloche asian + vermicelles au lieu du boulgour sauce soja sesame indian seitan effiloche indian + semoule yaourt grec a cote en sandwich dans du pain congele avec mayonnaise et poivrons sans cereale a part">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🍖 Assiette au seitan effiloché</span><span class="compo">seitan effiloché 175 g (BUMI, prêt à consommer) + boulgour FIN 70 g (Tipiak) + pois chiches 120 g + poivrons surgelés + graines de courge + huile d&#x27;olive</span><ul class="vars"><li><b>Asian</b> — seitan effiloché asian + vermicelles au lieu du boulgour, sauce soja-sésame</li><li><b>Indian</b> — seitan effiloché indian + semoule, yaourt grec à côté</li><li><b>En sandwich</b> — dans du pain congelé avec mayonnaise et poivrons, sans céréale à part</li></ul><span class="tags"><span class="tag t-kettle">bouilloire</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>890</b>P59 · G89 · L30</span>
+</label><label class="row" data-id="m-as-esquites" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="esquites froid mais surgele 250 g + feta 60 g + mayonnaise + citron vert + piment + coriandre surgelee + pain tranche congele 120 g">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🌽 Esquites froid</span><span class="compo">maïs surgelé 250 g + feta 60 g + mayonnaise + citron vert + piment + coriandre surgelée + pain tranché congelé 120 g</span><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>870</b>P28 · G95 · L38</span>
+</label><label class="row" data-id="m-as-chana-chaat" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="bio" data-eggs="0" data-txt="pois chiches au yaourt pois chiches 250 g + yaourt grec 150 g + oignons eminces et coriandre surgeles + chaat masala + citron + piment + pain 100 g + graines de courge dahi chana yaourt porte a 200 g plus epice sans citron">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🇮🇳 Pois chiches au yaourt</span><span class="compo">pois chiches 250 g + yaourt grec 150 g + oignons émincés et coriandre surgelés + chaat masala + citron + piment + pain 100 g + graines de courge</span><ul class="vars"><li><b>Dahi chana</b> — yaourt porté à 200 g, plus épicé, sans citron</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>860</b>P52 · G98 · L22</span>
+</label><label class="row" data-id="m-as-oeufs" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="frais" data-shop="super" data-eggs="1" data-txt="assiette d oeufs durs 4 oeufs durs + pain tranche congele 140 g + avocat surgele + poivrons surgeles + huile d olive au skyr + skyr 200 g et un fruit sans avocat mimosa au tahini 5 oeufs jaunes montes a la pate de sesame au lieu de la mayonnaise smorrebrod pain de seigle + skyr a l aneth + aneth et ciboulette surgeles bagel garni bagel congele + fromage frais + capres + aneth surgele boite a picorer + feta 60 g olives et noix tout servi separe">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥚 Assiette d&#x27;œufs durs</span><span class="compo">4 œufs durs + pain tranché congelé 140 g + avocat surgelé + poivrons surgelés + huile d&#x27;olive</span><ul class="vars"><li><b>Au skyr</b> — + skyr 200 g et un fruit, sans avocat</li><li><b>Mimosa au tahini</b> — 5 œufs, jaunes montés à la pâte de sésame au lieu de la mayonnaise</li><li><b>Smørrebrød</b> — pain de seigle + skyr à l&#x27;aneth + aneth et ciboulette surgelés</li><li><b>Bagel garni</b> — bagel congelé + fromage frais + câpres + aneth surgelé</li><li><b>Boîte à picorer</b> — + feta 60 g, olives et noix, tout servi séparé</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span></span></span>
+<span class="macros"><b>850</b>P40 · G80 · L44</span>
+</label><label class="row" data-id="m-as-hiyayakko" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="frais" data-shop="asia" data-eggs="1" data-txt="tofu soyeux riz et oeufs tofu soyeux 300 g + riz precuit 250 g + 2 oeufs durs + furikake + ciboulette surgelee + gingembre + sauce soja + huile de sesame en tartare tofu ecrase a la fourchette avec la ciboulette et le gingembre plutot qu en bloc">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🇯🇵 Tofu soyeux, riz et œufs</span><span class="compo">tofu soyeux 300 g + riz précuit 250 g + 2 œufs durs + furikake + ciboulette surgelée + gingembre + sauce soja + huile de sésame</span><ul class="vars"><li><b>En tartare</b> — tofu écrasé à la fourchette avec la ciboulette et le gingembre, plutôt qu&#x27;en bloc</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-asia">épicerie asiatique</span></span></span>
+<span class="macros"><b>835</b>P39 · G89 · L36</span>
+</label><label class="row" data-id="m-as-rouleaux" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="asia" data-eggs="0" data-txt="rouleaux de printemps 6 galettes de riz trempees 20 s a l eau froide + tofu fume 120 g + vermicelles 50 g + carottes et herbes surgelees + sauce puree d amande soja citron">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🌯 Rouleaux de printemps</span><span class="compo">6 galettes de riz (trempées 20 s à l&#x27;eau FROIDE) + tofu fumé 120 g + vermicelles 50 g + carottes et herbes surgelées + sauce purée d&#x27;amande-soja-citron</span><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-asia">épicerie asiatique</span></span></span>
+<span class="macros"><b>825</b>P40 · G101 · L27</span>
+</label><label class="row" data-id="m-as-labneh" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="labneh et za atar skyr tres epais 300 g + huile d olive + za atar + pain tranche congele 150 g + poivrons surgeles + graines de sesame">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🫙 Labneh et za&#x27;atar</span><span class="compo">skyr TRÈS épais 300 g + huile d&#x27;olive + za&#x27;atar + pain tranché congelé 150 g + poivrons surgelés + graines de sésame</span><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>825</b>P46 · G84 · L32</span>
+</label><label class="row" data-id="m-as-poischiches" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="legumineuses en bocal et pain pois chiches 240 g rinces + feta 60 g + pain tranche congele 120 g + huile d olive + citron lentilles et oeufs lentilles 240 g + 2 oeufs durs au lieu de la feta lentilles feta et menthe lentilles 250 g + menthe surgelee oignons eminces surgeles noix haricots blancs haricots blancs 280 g + 2 oeufs durs + oignons et persil surgeles sauce tahini citron + sauce tahini citron ail 35 g sumac persil surgele sans feta">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥫 Légumineuses en bocal et pain</span><span class="compo">pois chiches 240 g rincés + feta 60 g + pain tranché congelé 120 g + huile d&#x27;olive + citron</span><ul class="vars"><li><b>Lentilles et œufs</b> — lentilles 240 g + 2 œufs durs au lieu de la feta</li><li><b>Lentilles, feta et menthe</b> — lentilles 250 g + menthe surgelée, oignons émincés surgelés, noix</li><li><b>Haricots blancs</b> — haricots blancs 280 g + 2 œufs durs + oignons et persil surgelés</li><li><b>Sauce tahini-citron</b> — + sauce tahini-citron-ail 35 g, sumac, persil surgelé, sans feta</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>800</b>P35 · G75 · L40</span>
+</label><label class="row" data-id="m-as-sandwich" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="sandwich wrap ou pita pain tranche congele 150 g + houmous 60 g + feta 50 g + avocat surgele + poivrons surgeles wrap houmous feta tortilla au lieu du pain feta 125 g wrap haricots noirs 2 tortillas + haricots noirs 150 g + 2 oeufs durs + coriandre surgelee banh mi baguette congelee + tofu fume 130 g + pickles carotte daikon en bocal + mayonnaise + piment mezze en pita pain pita congele + pois chiches 150 g + olives tout servi ouvert">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥪 Sandwich, wrap ou pita</span><span class="compo">pain tranché congelé 150 g + houmous 60 g + feta 50 g + avocat surgelé + poivrons surgelés</span><ul class="vars"><li><b>Wrap houmous-feta</b> — tortilla au lieu du pain, feta 125 g</li><li><b>Wrap haricots noirs</b> — 2 tortillas + haricots noirs 150 g + 2 œufs durs + coriandre surgelée</li><li><b>Bánh mì</b> — baguette congelée + tofu fumé 130 g + pickles carotte-daikon en bocal + mayonnaise + piment</li><li><b>Mezze en pita</b> — pain pita congelé + pois chiches 150 g + olives, tout servi ouvert</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>800</b>P32 · G78 · L42</span>
+</label><label class="row" data-id="m-as-onigirazu" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="frais" data-shop="asia" data-eggs="1" data-txt="onigirazu riz precuit 250 g + 2 feuilles de nori + 2 oeufs durs + avocat + furikake + mayonnaise se plie a la main se transporte">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🍙 Onigirazu</span><span class="compo">riz précuit 250 g + 2 feuilles de nori + 2 œufs durs + avocat + furikake + mayonnaise — se plie à la main, se transporte</span><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-asia">épicerie asiatique</span></span></span>
+<span class="macros"><b>795</b>P24 · G88 · L38</span>
+</label><label class="row" data-id="m-as-piemontaise" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="frais" data-shop="super" data-eggs="1" data-txt="pommes de terre et oeufs pommes de terre precuites 300 g + 3 oeufs durs + cornichons + mayonnaise + ciboulette surgelee au fromage blanc fromage blanc 350 g aux fines herbes surgelees au lieu des oeufs et de la mayonnaise">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥔 Pommes de terre et œufs</span><span class="compo">pommes de terre précuites 300 g + 3 œufs durs + cornichons + mayonnaise + ciboulette surgelée</span><ul class="vars"><li><b>Au fromage blanc</b> — fromage blanc 350 g aux fines herbes surgelées au lieu des œufs et de la mayonnaise</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span></span></span>
+<span class="macros"><b>745</b>P26 · G58 · L44</span>
+</label><label class="row" data-id="m-as-wrap-poischiches-feta" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="wrap pois chiches feta tortilla + pois chiches 120 g ecrases a la fourchette avec tahin 15 g jus de citron huile d olive et curcuma + feta 40 g emiettee + graines 10 g valide le 2026 07 28 version chaude 1 2 min a la poele seche sur chaque face une fois roule seule entorse toleree a la regle aucune cuisson houmous minute la tartinade seule servie en dip sur biscottes se garde 2 3 jours au frigo">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">⭐ Wrap pois chiches–feta</span><span class="compo">tortilla + pois chiches 120 g écrasés à la fourchette avec tahin 15 g, jus de citron, huile d&#x27;olive et curcuma + feta 40 g émiettée + graines 10 g — validé le 2026-07-28</span><ul class="vars"><li><b>Version chaude</b> — 1-2 min à la poêle sèche sur chaque face une fois roulé — seule entorse tolérée à la règle « aucune cuisson »</li><li><b>Houmous minute</b> — la tartinade seule, servie en dip sur biscottes — se garde 2-3 jours au frigo</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>700</b>P24 · G55 · L39</span>
+</label><label class="row" data-id="m-as-burrito-haricots-rouges" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="burrito froid haricots rouges riz 2 tortillas + riz precuit 150 g + haricots rouges 150 g rinces et grossierement ecrases + tomates concassees egouttees 80 g + feta 50 g emiettee + jus de citron huile d olive curcuma et gingembre valide le 2026 07 29">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">⭐ Burrito froid haricots rouges–riz</span><span class="compo">2 tortillas + riz précuit 150 g + haricots rouges 150 g rincés et grossièrement écrasés + tomates concassées égouttées 80 g + feta 50 g émiettée + jus de citron, huile d&#x27;olive, curcuma et gingembre — validé le 2026-07-29</span><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>950</b>P36 · G120 · L32</span>
+</label></div></section><section data-cat="collation"><h2>Collations <span>11</span></h2><div class="sec"><label class="row" data-id="m-co-riz-lait" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="bio" data-eggs="0" data-txt="riz au lait froid riz precuit 250 g + boisson soja 300 ml + cannelle + dattes 50 g + graines de courge">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🍚 Riz au lait froid</span><span class="compo">riz précuit 250 g + boisson soja 300 ml + cannelle + dattes 50 g + graines de courge</span><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>755</b>P29 · G117 · L21</span>
+</label><label class="row" data-id="m-co-chips-houmous" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="super" data-eggs="0" data-txt="chips et houmous chips tortilla 60 g + houmous 100 g + poivrons surgeles decongeles plaisir assume le houmous est un vecteur de gout pas une source de proteines">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥙 Chips et houmous</span><span class="compo">chips tortilla 60 g + houmous 100 g + poivrons surgelés décongelés — plaisir assumé ; le houmous est un vecteur de goût, pas une source de protéines</span><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span></span></span>
+<span class="macros"><b>580</b>P13 · G59 · L32</span>
+</label><label class="row" data-id="m-co-pain-fleurs" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="bio" data-eggs="0" data-txt="pain des fleurs garni pain des fleurs sarrasin 50 g + pate de sesame 25 g + dattes prendre le sarrasin 13 g de proteines pas la chataigne 7 g amande miel puree d amande et miel au lieu du sesame et des dattes">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🌾 Pain des fleurs garni</span><span class="compo">pain des fleurs SARRASIN 50 g + pâte de sésame 25 g + dattes — prendre le sarrasin (13 g de protéines), pas la châtaigne (7 g)</span><ul class="vars"><li><b>Amande-miel</b> — purée d&#x27;amande et miel au lieu du sésame et des dattes</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>425</b>P12 · G62 · L15</span>
+</label><label class="row" data-id="m-co-dattes-fourrees" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="bio" data-eggs="0" data-txt="dattes fourrees dattes medjool 80 g fendues et garnies de puree d amande 30 g la collation la plus dense du lot zero preparation a la pate de sesame tahin au lieu de la puree d amande moins sucre au gout">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🌴 Dattes fourrées</span><span class="compo">dattes Medjool 80 g fendues et garnies de purée d&#x27;amande 30 g — la collation la plus dense du lot, zéro préparation</span><ul class="vars"><li><b>À la pâte de sésame</b> — tahin au lieu de la purée d&#x27;amande, moins sucré au goût</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>400</b>P8 · G62 · L16</span>
+</label><label class="row" data-id="m-co-tartine" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="bio" data-eggs="0" data-txt="tartine pain tranche congele 60 g + puree d amande 30 g + miel tahini dattes pate de sesame 25 g + dattes 30 g au lieu de l amande et du miel amande banane + banane en rondelles">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🍞 Tartine</span><span class="compo">pain tranché congelé 60 g + purée d&#x27;amande 30 g + miel</span><ul class="vars"><li><b>Tahini-dattes</b> — pâte de sésame 25 g + dattes 30 g au lieu de l&#x27;amande et du miel</li><li><b>Amande-banane</b> — + banane en rondelles</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>350</b>P12 · G45 · L15</span>
+</label><label class="row" data-id="m-co-mix" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="super" data-eggs="0" data-txt="mix oleagineux noix et amandes 40 g + fruits secs 40 g">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🌰 Mix oléagineux</span><span class="compo">noix et amandes 40 g + fruits secs 40 g</span><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span></span></span>
+<span class="macros"><b>350</b>P10 · G35 · L22</span>
+</label><label class="row" data-id="m-co-fromage" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="fromage et pain feta ou chevre frais 50 g presure microbienne + pain tranche congele 60 g">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🧀 Fromage et pain</span><span class="compo">feta ou chèvre frais 50 g (présure microbienne) + pain tranché congelé 60 g</span><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>350</b>P18 · G30 · L18</span>
+</label><label class="row" data-id="m-co-skyr" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="skyr enrichi skyr 200 g + miel + noix 20 g fouette monte avec puree d amande 25 g texture de dessert">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🥄 Skyr enrichi</span><span class="compo">skyr 200 g + miel + noix 20 g</span><ul class="vars"><li><b>Fouetté</b> — monté avec purée d&#x27;amande 25 g, texture de dessert</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>300</b>P25 · G20 · L12</span>
+</label><label class="row" data-id="m-co-skyr-banane-noisette" data-heat="aucune" data-time="direct" data-dairy="1" data-stock="frais" data-shop="super" data-eggs="0" data-txt="skyr banane noisette skyr 200 g + banane en rondelles + puree de noisette 15 g + cacao maigre saupoudre valide le 2026 07 29">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">⭐ Skyr banane-noisette</span><span class="compo">skyr 200 g + banane en rondelles + purée de noisette 15 g + cacao maigre saupoudré — validé le 2026-07-29</span><span class="tags"><span class="tag t-cold">sans chaleur</span></span></span>
+<span class="macros"><b>350</b>P27 · G38 · L11</span>
+</label><label class="row" data-id="m-co-banane" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="bio" data-eggs="0" data-txt="fruit et oleagineux banane + puree d amande 25 g aux graines de courge graines de courge 25 g au lieu de la puree d amande">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🍌 Fruit et oléagineux</span><span class="compo">banane + purée d&#x27;amande 25 g</span><ul class="vars"><li><b>Aux graines de courge</b> — graines de courge 25 g au lieu de la purée d&#x27;amande</li></ul><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-bio">magasin bio</span></span></span>
+<span class="macros"><b>285</b>P9 · G33 · L16</span>
+</label><label class="row" data-id="m-co-edamame" data-heat="aucune" data-time="direct" data-dairy="0" data-stock="pur" data-shop="asia" data-eggs="0" data-txt="edamame furikake edamame decortiques 150 g decongeles + furikake + sel">
+<input type="checkbox" />
+<span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2 4.6 8.8 10 3.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="main"><span class="name">🫛 Edamame furikake</span><span class="compo">edamame décortiqués 150 g (décongelés) + furikake + sel</span><span class="tags"><span class="tag t-cold">sans chaleur</span><span class="tag t-nolait">sans laitage</span><span class="tag t-asia">épicerie asiatique</span></span></span>
+<span class="macros"><b>230</b>P19 · G16 · L9</span>
+</label></div></section><p class="empty hidden" id="empty">Aucune recette ne correspond.</p></main>
+
+<footer class="foot">
+  <p><strong>Sans chaleur</strong> : rien à chauffer, même pas d'eau. <strong>Bouilloire</strong> : eau chaude versée dessus, dix à quinze minutes d'attente passive, jamais de casserole. <strong>Stock pur</strong> : la recette ne demande rien de frais — que du congelé, de la conserve et du placard sec. Le pain est congelé tranche par tranche, ou remplacé par du pain sec. Sans pastille d'approvisionnement, la recette se fait avec un supermarché et un Picard — rien d'autre.</p>
+  <p>Les macros sont indicatives et calculées sur des quantités provisoires — on les ajustera sur les recettes que tu gardes. Ta sélection est enregistrée dans ce navigateur.</p>
+</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const KEY='octoforty.carte.v1', TKEY='octoforty.carte.theme';
+const rows=[...document.querySelectorAll('.row')];
+const nEl=document.getElementById('n'), q=document.getElementById('q'), empty=document.getElementById('empty');
+let picked=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));
+const active=new Set();
+let tid;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(tid);tid=setTimeout(()=>t.classList.remove('show'),2200);}
+function paint(r){const on=picked.has(r.dataset.id);r.classList.toggle('on',on);r.querySelector('input').checked=on;}
+function save(){localStorage.setItem(KEY,JSON.stringify([...picked]));nEl.textContent=picked.size;}
+
+rows.forEach(r=>{
+  paint(r);
+  r.querySelector('input').addEventListener('change',()=>{
+    const id=r.dataset.id;
+    picked.has(id)?picked.delete(id):picked.add(id);
+    paint(r);save();apply();
+  });
+});
+
+function apply(){
+  const norm=s=>s.toLowerCase().replace(/ø/g,'o').replace(/œ/g,'oe').replace(/æ/g,'ae')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/['\u2019\u2014\-\u00b7,.:;()\/]/g,' ').replace(/\s+/g,' ').trim();
+  const term=norm(q.value);
+  let shown=0;
+  rows.forEach(r=>{
+    let ok=!term||r.dataset.txt.includes(term);
+    if(ok&&active.has('cold'))   ok=r.dataset.heat==='aucune';
+    if(ok&&active.has('kettle')) ok=r.dataset.heat==='bouilloire';
+    if(ok&&active.has('stock'))  ok=r.dataset.stock==='pur';
+    if(ok&&active.has('super'))  ok=r.dataset.shop==='super';
+    if(ok&&active.has('nolait')) ok=r.dataset.dairy==='0';
+    if(ok&&active.has('eggs'))   ok=r.dataset.eggs==='1';
+    if(ok&&active.has('picked')) ok=picked.has(r.dataset.id);
+    r.classList.toggle('hidden',!ok); if(ok)shown++;
+  });
+  document.querySelectorAll('section').forEach(s=>{
+    const vis=[...s.querySelectorAll('.row')].filter(r=>!r.classList.contains('hidden')).length;
+    s.classList.toggle('hidden',vis===0);
+    s.querySelector('h2 span').textContent=vis;
+  });
+  empty.classList.toggle('hidden',shown>0);
+}
+
+q.addEventListener('input',apply);
+document.getElementById('filters').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  const f=b.dataset.f;
+  if(active.has(f)){active.delete(f);}
+  else{
+    if(f==='cold')active.delete('kettle');
+    if(f==='kettle')active.delete('cold');
+    active.add(f);
+  }
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',active.has(c.dataset.f)?'true':'false'));
+  apply();
+});
+
+document.getElementById('clear').addEventListener('click',()=>{
+  picked.clear();rows.forEach(paint);save();apply();toast('Sélection vidée');
+});
+
+function selectionText(){
+  const CAT={shaker:'SHAKERS',petitdej:'PETITS-DÉJEUNERS',assiette:'ASSIETTES',collation:'COLLATIONS'};
+  const out=['MA SÉLECTION — '+picked.size+' recettes',''];
+  document.querySelectorAll('section').forEach(s=>{
+    const rs=[...s.querySelectorAll('.row')].filter(r=>picked.has(r.dataset.id));
+    if(!rs.length)return;
+    out.push(CAT[s.dataset.cat]+' ('+rs.length+')');
+    rs.forEach(r=>{
+      const n=r.querySelector('.name').textContent.trim();
+      const kc=r.querySelector('.macros b').textContent.trim();
+      const rest=r.querySelector('.macros').textContent.trim().slice(kc.length).replace(/\s+/g,' ').trim();
+      out.push('- '+n+' — '+kc+' kcal · '+rest);
+    });
+    out.push('');
+  });
+  return out.join('\n');
+}
+
+document.getElementById('copy').addEventListener('click',()=>{
+  if(!picked.size){toast("Rien de coché pour l'instant");return;}
+  const txt=selectionText();
+  const fallback=()=>{const t=document.createElement('textarea');t.value=txt;
+    t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);
+    t.select();try{document.execCommand('copy');toast('Sélection copiée');}
+    catch(e){toast('Copie impossible — utilise Télécharger');}t.remove();};
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(()=>toast('Sélection copiée'),fallback);
+  } else fallback();
+});
+
+document.getElementById('dl').addEventListener('click',()=>{
+  if(!picked.size){toast("Rien de coché pour l'instant");return;}
+  const blob=new Blob([selectionText()],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='selection-recettes.txt';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+  toast('Fichier téléchargé');
+});
+
+const savedTheme=localStorage.getItem(TKEY);
+if(savedTheme) document.documentElement.setAttribute('data-theme',savedTheme);
+document.getElementById('theme').addEventListener('click',()=>{
+  const cur=document.documentElement.getAttribute('data-theme');
+  const sysDark=matchMedia('(prefers-color-scheme: dark)').matches;
+  const next=cur?(cur==='dark'?'light':'dark'):(sysDark?'light':'dark');
+  document.documentElement.setAttribute('data-theme',next);
+  localStorage.setItem(TKEY,next);
+  toast(next==='dark'?'Thème sombre':'Thème clair');
+});
+
+save();apply();
+</script>
+</body>
+</html>
